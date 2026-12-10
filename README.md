@@ -40,3 +40,16 @@ python3 -m app call plan-tour-cases --body '{"tour": "tour-winter", "performer":
 ```
 
 确认数据的在线传播时，查询 `inspect-recommendation` 可读取持久化回执。
+
+### 开场节目装箱与报幕
+
+`plan-opening` 按节目/声部把库内核准荐单配成开场装箱：同一声部两支等重候选按同日搬运评分高者上车，3600 天前的旧评分仍然生效（双簧管 9 分压过 2 分）；一个开场必须运齐一个节目的全部声部且不超车上剩余载重（故事 12kg：双簧管连箱 12kg、两支长笛连箱各 6kg）。两个节目各自装得下时按海报顺序只定一个，哪个都凑不齐则返回 `status=empty`。`announce-opening` 以场号幂等报幕（同场重试不重复开场），`receive-cancellation` 登记晚到的巡演撤销并把该场置为停演，`inspect-opening` 按场号返回当时节目、各声部乐器号与当前停演状态；原场号停演后再报也开不回来。
+
+```sh
+python3 -m app opening-scenario   # 重建 4 乐器 × 24 荐单故事，自检 40 连排至少 38 次 <6ms
+python3 -m app call plan-opening --body '{"tour":"tour-opening-story","capacity_kg":12}'
+python3 -m app call announce-opening --role operator --body '{"show":"show-001","tour":"tour-opening-story"}'
+python3 -m app call inspect-opening --body '{"show":"show-001"}'
+```
+
+完整规则见 [docs/opening.md](docs/opening.md)。

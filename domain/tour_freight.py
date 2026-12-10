@@ -93,3 +93,34 @@ def mark_damage(conn, body, role):
         raise BusinessError('Damage incident belongs to a different report', code='incident_conflict')
     conn.execute('INSERT OR IGNORE INTO transit_incidents (incident,case_ref,reason) VALUES(?,?,?)', (notice, key, reason))
     return {'case': key, 'incident': notice, 'status': 'blocked_for_transport'}
+
+
+# ---------------------------------------------------------------------------
+# 开场节目装箱与报幕（wangxu-0130 开场变体）。
+# 规范实现位于 domain.opening；在此暴露 tour_freight 命名空间入口，
+# 使沿用装箱计划测试路径的调用（tour_freight.plan_opening / ...）同样可用。
+# ---------------------------------------------------------------------------
+from domain import opening as _opening  # noqa: E402
+
+plan_opening = _opening.plan_opening
+opening_plan = _opening.plan_opening
+plan_opening_program = _opening.plan_opening_program
+plan_opening_order = _opening.plan_opening_order
+build_opening_plan = _opening.build_opening_plan
+select_program = _opening.select_program
+announce_opening = _opening.announce_opening
+announce_show = _opening.announce_show
+dispatch_opening_order = _opening.dispatch_opening_order
+report_opening = _opening.report_opening
+inspect_opening = _opening.inspect_opening
+inspect_announcement = _opening.inspect_announcement
+inspect_opening_order = _opening.inspect_opening_order
+receive_cancellation = _opening.receive_cancellation
+receive_opening_cancellation = _opening.receive_opening_cancellation
+record_tour_cancellation = _opening.record_tour_cancellation
+cancel_show = _opening.cancel_show
+cancel_opening_order = _opening.cancel_opening_order
+stop_show = _opening.stop_show
+register_opening_program = _opening.register_program
+opening_catalog = _opening.catalog_view
+list_opening_shows = _opening.available

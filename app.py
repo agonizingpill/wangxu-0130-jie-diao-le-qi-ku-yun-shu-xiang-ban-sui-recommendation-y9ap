@@ -17,6 +17,10 @@ def parser():
     commands = root.add_subparsers(dest="action", required=True)
     commands.add_parser("seed", help="Install demo records without resetting existing state")
     commands.add_parser("demo", help="Replay the business example in a temporary database")
+    opening_scenario = commands.add_parser(
+        "opening-scenario",
+        help="Replay the opening story: 4 instruments, 96 recommendations, announcement, cancellation and 6ms SLA")
+    opening_scenario.add_argument("--database", help="Override the SQLite file for this replay")
     commands.add_parser("api", help="Serve the authenticated HTTP API")
     commands.add_parser("gateway", help="Forward HTTP traffic to the API container")
     call = commands.add_parser("call", help="Invoke a business command on the local database")
@@ -60,6 +64,16 @@ def main(argv=None):
             outcome = seed(args.database)
         elif args.action == "demo":
             outcome = demo()
+        elif args.action == "opening-scenario":
+            from domain import opening_scenario
+            if getattr(args, "database", None):
+                outcome = opening_scenario.replay(Path(args.database))
+            else:
+                with TemporaryDirectory(prefix="opening-scenario-") as directory:
+                    outcome = opening_scenario.replay(Path(directory) / "opening-story.sqlite3")
+            if not outcome.get("passed"):
+                print(dispatch.canonical(outcome), file=sys.stderr)
+                return 3
         elif args.action == "health":
             return 0 if services.healthy(args.service) else 1
         elif args.action == "monitor":
